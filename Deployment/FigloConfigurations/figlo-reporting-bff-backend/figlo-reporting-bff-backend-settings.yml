@@ -1,0 +1,20 @@
+variables:
+  app-settings: |
+      [
+        {
+          "name": "ASPNETCORE_ENVIRONMENT",
+          "value": "$(ASPNETCORE_ENVIRONMENT)"
+        },
+        {
+          "name": "Figlo__FrontendUrl",
+          "value": "$(frontend-url)"
+        },
+        {
+          "name": "Figlo__BackendUrl",
+          "value": "$(backend-url)"
+        }
+        {
+            "name":"Figlo__SyncFusionKey",
+            "value":"$(figlo_syncfusion_key)"
+        }
+      ]

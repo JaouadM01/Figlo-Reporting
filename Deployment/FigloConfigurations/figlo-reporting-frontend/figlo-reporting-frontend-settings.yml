@@ -1,0 +1,12 @@
+variables:
+  app-settings: |
+      [
+        {
+          "name": "APIURL",
+          "value": "$(api-url)"
+        },
+        {
+          "name": "APIBFFURL",
+          "value": "$(api-bff-url)"
+        }
+      ]

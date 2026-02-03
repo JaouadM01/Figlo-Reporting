@@ -1,0 +1,11 @@
+{
+  "ASPNETCORE_ENVIRONMENT": "Development",
+
+  "api-url": "https://reporting-api.figlolabs.com",
+  "api-bff-url": "https://reporting-bff-api.figlolabs.com",
+
+  "web-app-resourcegroup": "rg-appservices-gd",
+  "web-app-name": "figlo-reporting-ui",
+
+  "registry-name": "figlogdrepository"
+}

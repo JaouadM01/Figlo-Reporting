@@ -1,0 +1,11 @@
+{
+    "ASPNETCORE_ENVIRONMENT": "Development",
+
+    "frontend-url": "https://reporting.figlolabs.com",
+    "backend-url": "https://reporting-api.figlolabs.com",
+    "figlo-syncfusion-key": "Ngo9BigBOggjHTQxAR8/V1JGaF5cXGpCf1FpRmJGdld5fUVHYVZUTXxaS00DNHVRdkdmWH1feXRXQmFeVEZ3WUZWYEs=",
+    "web-app-resourcegroup": "rg-appservices-gd",
+    "web-app-name": "figlo-reporting-bff-api",
+
+    "registry-name": "figlogdrepository"
+}

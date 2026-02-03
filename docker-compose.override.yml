@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  figloreportingbackend:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=LocalDevelopment
+  figloreportingbffbackend:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=LocalDevelopment
+  figloreportingfrontend:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=LocalDevelopment

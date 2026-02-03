@@ -1,0 +1,8 @@
+variables:
+  app-settings: |
+      [
+        {
+          "name": "ASPNETCORE_ENVIRONMENT",
+          "value": "$(ASPNETCORE_ENVIRONMENT)"
+        }
+      ]

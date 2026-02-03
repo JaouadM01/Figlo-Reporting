@@ -1,0 +1,8 @@
+{
+  "ASPNETCORE_ENVIRONMENT": "Development",
+
+  "web-app-resourcegroup": "rg-appservices-gd",
+  "web-app-name": "figlo-reporting-api",
+
+  "registry-name": "figlogdrepository"
+}

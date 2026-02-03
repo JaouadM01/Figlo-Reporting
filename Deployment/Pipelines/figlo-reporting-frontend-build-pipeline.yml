@@ -1,0 +1,122 @@
+trigger:
+ paths:
+  include:
+    - frontend
+    - Deployment/Pipelines/figlo-reporting-frontend-build-pipeline.yml
+    - Deployment/FigloConfigurations/figlo-reporting-frontend
+ branches:
+  include:
+    - master
+    - figlo-deployment
+
+pool: 
+  name: FigloAgents
+  demands:
+    - GIT -equals TRUE
+  
+####################################################################
+###                         VARIABLES                            ###
+####################################################################
+# (Optional) We can define variables here or in the designer itself.
+# Variables in the designer can be overriden on runtime, variables in this script are hardcoded.
+variables:
+  - name: project-name
+    value: 'frontend' 
+  - name: repository-name-project
+    value: 'figlo-reporting-ui'
+  - name: container-registry-GD
+    value: 'ACR-Figlo-GD-Figlo New Reporting'
+  - name: azureSubscriptionGD
+    value: 'Figlo GD Subscription-Figlo New Reporting'
+  - template: "../FigloConfigurations/figlo-reporting-frontend/figlo-reporting-frontend-settings.yml"
+
+# Use the templates defined in the Internal/figlo-pipelines project-name master branch
+resources:
+  repositories:
+    - repository: figloPipelines
+      type: git
+      name: 'Figlo Platform/figlo-pipelines'
+      ref: refs/heads/main
+
+stages:
+- stage: Build
+  displayName: 'Build stage'
+  jobs:
+  - job: BuildProject
+    displayName: Build project
+    steps:  
+    - task: DotNetCoreCLI@2
+      displayName: 'Restore dependencies'
+      inputs:
+        command: 'restore'
+        projects: '**/*.sln'
+        feedsToUse: 'config'
+        nugetConfigPath: 'nuget.config'
+
+    - task: NodeTool@0
+      displayName: 'Install Node.js'
+      inputs:
+        versionSpec: '18.x'
+        checkLatest: true
+
+    - script: |
+        cd frontend
+        npm install -g @angular/cli --force
+        npm install --force
+        npm run build --omit=dev
+      displayName: 'npm install and build'
+      workingDirectory: '$(Build.SourcesDirectory)'
+    
+    - template: 'templates\taskgroups\cleanup.yml@figloPipelines'
+
+- stage: DeployVNext
+  displayName: Deploy to VNext Container app
+  condition: "and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/figlo-deployment'))"
+  dependsOn: Build
+  jobs:
+  - job: BuildVNextImage
+    displayName: Build/push Docker image
+    pool: 'Figlo-Agents-Linux'
+    cancelTimeoutInMinutes: 1
+    steps:
+    - template: 'templates\docker\figlo-create-docker-image-template.yml@figloPipelines'
+      parameters:
+        buildContext: '**'
+        repositoryName: '$(repository-name-project)'
+        containerRegistry: '$(container-registry-GD)'
+        dockerTag: '$(Build.BuildId)-vnext'
+        projectName: '$(project-name)'
+        dockerFileLocation: '**/$(project-name)/Dockerfile'
+        argument: '--build-arg CONFIGMODE=development'
+        
+    - template: 'templates\taskgroups\cleanup.yml@figloPipelines'  
+    
+  - job: DeployVnextContainer
+    displayName: Deploy to VNext container app
+    dependsOn: BuildVNextImage
+    cancelTimeoutInMinutes: 1
+    variables:
+    - name: 'environment-config-file'
+      value: '$(Build.SourcesDirectory)/Deployment/FigloConfigurations/figlo-reporting-frontend/figlo-reporting-frontend-variables-dev-vnext.json'
+    steps:
+    # Deploy to container app
+    - template: 'templates\containerapp\figlo-container-app-deploy-revision-template.yml@figloPipelines'
+      parameters:
+        environmentConfigFile: '$(environment-config-file)'
+        azureSubscription: ${{ variables.azureSubscriptionGD }}
+        repositoryName: '$(repository-name-project)'
+        dockerTag: '$(Build.BuildId)-vnext'
+        appSettings: $(app-settings)
+        
+    # Switch 100% of traffic from Blue to Green
+    - template: 'templates\containerapp\figlo-container-app-switch-traffic-template.yml@figloPipelines'
+      parameters:
+        azureSubscription: ${{ variables.azureSubscriptionGD }}
+        trafficPercentage: 100
+    
+    # Cleanup old revisions except latest and x-1
+    - template: 'templates\containerapp\figlo-container-app-cleanup-revisions-template.yml@figloPipelines'
+      parameters:
+        azureSubscription: ${{ variables.azureSubscriptionGD }} 
+        
+    - template: 'templates\taskgroups\cleanup.yml@figloPipelines'

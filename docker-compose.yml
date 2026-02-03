@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  figloreportingbackend:
+    image: ${DOCKER_REGISTRY-}figlo-reporting-backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        - ARG_GLOBAL_PROJECT_NAME=backend
+    ports:
+      - "8090:8080" 
+  figloreportingbffbackend:
+    image: ${DOCKER_REGISTRY-}figlo-reporting-bffbackend
+    build:
+      context: .
+      dockerfile: bffbackend/Dockerfile
+      args:
+        - ARG_GLOBAL_PROJECT_NAME=bffbackend
+    ports:
+      - "8091:8080" 
+  figloreportingfrontend:
+    image: ${DOCKER_REGISTRY-}figlo-reporting-frontend
+    environment:
+      APIURL: "http://localhost:8090"  
+      APIBFFURL: "http://localhost:8091"
+    build:
+      context: frontend/
+      dockerfile: Dockerfile
+      args: 
+        CONFIGMODE: "development"        
+    ports:
+      - "8092:80" 
